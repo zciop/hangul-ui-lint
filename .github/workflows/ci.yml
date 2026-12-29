@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: npm test
-      - name: examples: bad-sample exits 1, good-sample exits 0
+      - name: examples (bad-sample exits 1, good-sample exits 0)
         run: |
           set +e
           node src/index.mjs examples/bad-sample --no-color; bad=$?
