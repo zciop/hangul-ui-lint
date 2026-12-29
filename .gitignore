@@ -1,0 +1,4 @@
+node_modules/
+.hangul-baseline.json
+*.sarif
+.test-tmp/

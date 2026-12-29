@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/zciop/hangul-ui-lint/main/schema/hangul-lintrc.schema.json",
+  "title": "hangul-ui-lint configuration (.hangul-lintrc.json)",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "extends": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Preset names. 'hangul-ui-lint/recommended' is the default rule set."
+    },
+    "ignore": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Glob patterns (relative to the linted root) to skip."
+    },
+    "baseline": {
+      "type": ["string", "null"],
+      "description": "Path to a baseline JSON written by --write-baseline."
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": {
+        "oneOf": [
+          { "enum": ["off", "info", "warn", "warning", "error"] },
+          {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 2,
+            "items": [{ "enum": ["off", "info", "warn", "warning", "error"] }, { "type": "object" }]
+          },
+          {
+            "type": "object",
+            "properties": { "severity": { "enum": ["off", "info", "warn", "warning", "error"] } },
+            "required": ["severity"]
+          }
+        ]
+      }
+    }
+  }
+}

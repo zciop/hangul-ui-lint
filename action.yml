@@ -1,0 +1,92 @@
+name: 'hangul-ui-lint'
+description: 'Korean UI lint — Hangul typography (keep-all, line-height, letter-spacing), KWCAG 2.2 contrast, josa grammar and AI-ish Korean copy. Emits SARIF 2.1.0.'
+author: 'zciop'
+branding:
+  icon: 'type'
+  color: 'blue'
+
+inputs:
+  path:
+    description: 'File or directory to lint (relative to the repository root)'
+    required: false
+    default: '.'
+  fail-on:
+    description: 'Exit non-zero when issues at or above this severity exist: error | warn | info | none'
+    required: false
+    default: 'error'
+  sarif:
+    description: 'Write a SARIF 2.1.0 report to this path (leave empty to disable)'
+    required: false
+    default: 'hangul-ui.sarif'
+  config:
+    description: 'Path to .hangul-lintrc.json (default: auto-discovered)'
+    required: false
+    default: ''
+  baseline:
+    description: 'Path to a baseline file (existing violations recorded with --write-baseline)'
+    required: false
+    default: ''
+  version:
+    description: 'Run a published npm version instead of the copy bundled with this action, e.g. 0.1.0'
+    required: false
+    default: ''
+
+outputs:
+  score:
+    description: 'Korean UI score, 0–100 (100 − error×8 − warn×3 − info×1, clamped)'
+    value: ${{ steps.lint.outputs.score }}
+  errors:
+    description: 'Number of error-level findings'
+    value: ${{ steps.lint.outputs.errors }}
+  warnings:
+    description: 'Number of warn-level findings'
+    value: ${{ steps.lint.outputs.warnings }}
+  sarif:
+    description: 'Path of the written SARIF report (empty when disabled)'
+    value: ${{ inputs.sarif }}
+
+runs:
+  using: 'composite'
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+
+    - id: lint
+      shell: bash
+      env:
+        HUL_PATH: ${{ inputs.path }}
+        HUL_FAIL_ON: ${{ inputs.fail-on }}
+        HUL_SARIF: ${{ inputs.sarif }}
+        HUL_CONFIG: ${{ inputs.config }}
+        HUL_BASELINE: ${{ inputs.baseline }}
+        HUL_VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+        if [ -n "$HUL_VERSION" ]; then
+          CLI=(npx --yes "hangul-ui-lint@${HUL_VERSION}")
+        else
+          CLI=(node "${GITHUB_ACTION_PATH}/src/index.mjs")
+        fi
+        EXTRA=()
+        if [ -n "$HUL_CONFIG" ]; then EXTRA+=(--config "$HUL_CONFIG"); fi
+        if [ -n "$HUL_BASELINE" ]; then EXTRA+=(--baseline "$HUL_BASELINE"); fi
+
+        # 1) Score outputs (never fails the step itself)
+        JSON_FILE="$(mktemp)"
+        "${CLI[@]}" "$HUL_PATH" --format json --fail-on none "${EXTRA[@]}" > "$JSON_FILE"
+        node -e '
+          const fs = require("fs");
+          const j = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+          const out = [`score=${j.score}`, `errors=${j.summary.errors}`, `warnings=${j.summary.warnings}`];
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, out.join("\n") + "\n");
+        ' "$JSON_FILE"
+        rm -f "$JSON_FILE"
+
+        # 2) Human-readable log + SARIF report (if enabled). --fail-on decides the step result.
+        if [ -n "$HUL_SARIF" ]; then
+          "${CLI[@]}" "$HUL_PATH" --format text --no-color --fail-on none "${EXTRA[@]}"
+          "${CLI[@]}" "$HUL_PATH" --format sarif --output "$HUL_SARIF" --fail-on "$HUL_FAIL_ON" "${EXTRA[@]}"
+        else
+          "${CLI[@]}" "$HUL_PATH" --format text --no-color --fail-on "$HUL_FAIL_ON" "${EXTRA[@]}"
+        fi

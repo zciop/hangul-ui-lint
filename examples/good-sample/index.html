@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>우리 동네 빵집</title>
+  <style>
+    body {
+      font-family: "Pretendard", "Noto Sans KR", system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      letter-spacing: -0.01em;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    .prose {
+      max-width: 38em;
+      color: #1f2937;
+      background-color: #ffffff;
+    }
+    .caption {
+      color: #595959;
+      background-color: #ffffff;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 16px;
+      color: #ffffff;
+      background-color: #1d4ed8;
+      font-size: 16px;
+    }
+    .btn:focus {
+      outline: none;
+    }
+    .btn:focus-visible {
+      outline: 2px solid #1d4ed8;
+      outline-offset: 2px;
+    }
+    .stats {
+      font-variant-numeric: tabular-nums;
+      color: #1f2937;
+      background-color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <main class="prose">
+    <h1>우리 동네 빵집</h1>
+    <p>매일 아침 구운 빵을 3개씩 준비해요. 사장님이 고른 재료를 써요. 고양이를 위한 간식도 팔아요.</p>
+    <p><b>사장님이</b> 추천하는 빵이에요. “오늘의 빵”을 확인해 보세요…</p>
+    <p>오늘은 3개, 어제는 5개를 팔았어요.</p>
+    <button class="btn">주문하기</button>
+    <table class="stats">
+      <tr><th>메뉴</th><th>가격</th></tr>
+      <tr><td>100</td><td>3,500</td></tr>
+      <tr><td>120</td><td>4,200</td></tr>
+    </table>
+    <p class="caption">가격은 매일 바뀌어요.</p>
+  </main>
+</body>
+</html>
