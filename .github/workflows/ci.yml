@@ -1,0 +1,35 @@
+name: CI
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [18, 20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+      - name: examples: bad-sample exits 1, good-sample exits 0
+        run: |
+          set +e
+          node src/index.mjs examples/bad-sample --no-color; bad=$?
+          node src/index.mjs examples/good-sample --no-color; good=$?
+          set -e
+          echo "bad-sample=$bad (want 1), good-sample=$good (want 0)"
+          [ "$bad" -eq 1 ] && [ "$good" -eq 0 ]
+      - name: SARIF 2.1.0 report
+        run: |
+          node src/index.mjs examples/bad-sample --format sarif --output ui.sarif --fail-on none
+          node -e 'const s=JSON.parse(require("fs").readFileSync("ui.sarif","utf8")); if(s.version!=="2.1.0"||!s.runs[0].results.length) process.exit(1)'
