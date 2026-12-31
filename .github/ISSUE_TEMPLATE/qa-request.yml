@@ -1,0 +1,98 @@
+name: 한국어 UI 점검 리포트 신청
+description: 서비스 1개의 한국어 UI를 hangul-ui-lint 16룰 자동 스캔 + 주요 5개 화면 수동 점검으로 정리한 리포트(₩150,000/서비스 1개 · 2주 1건 한도)를 신청합니다.
+title: "[QA] 서비스 이름 — URL"
+labels: ["qa-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## 신청 전에 읽어 주세요
+
+        - 무료 CLI·GitHub Action(`hangul-ui-lint`)은 그대로 MIT로 쓸 수 있습니다. 유료 상품은 **서비스 1개를 통째로 점검해 정리해 드리는 리포트**(₩150,000/서비스 1개 · 2주 1건 한도)입니다.
+        - **받는 것**: 16룰 자동 스캔(점수·위반 목록·고칠 위치) + 주요 5개 화면 수동 점검(실제 화면 캡처 기준) + 전후 스크린샷 + 고칠 CSS·문구 예시 + 우선순위.
+        - **받지 않는 것**: 계정 로그인·비밀번호·결제 정보. 공개 URL과 소스(CSS/HTML/TSX)만 받습니다.
+        - **이 이슈는 공개 게시판입니다.** 비공개 저장소 코드·계정 정보는 여기에 붙여넣지 마세요. 신청을 확인한 뒤 소스를 주고받을 비공개 경로를 회신으로 안내드립니다.
+        - 회신: 영업일 2~3일 안에 이 이슈 댓글 또는 남겨 주신 이메일로 답드립니다.
+
+  - type: input
+    id: service
+    attributes:
+      label: 서비스 이름
+      placeholder: 예) 꿀단지
+    validations:
+      required: true
+
+  - type: input
+    id: url
+    attributes:
+      label: 서비스 URL
+      placeholder: 예) https://example.com
+    validations:
+      required: true
+
+  - type: dropdown
+    id: source
+    attributes:
+      label: 소스(CSS/HTML/TSX)를 받을 수 있나요?
+      description: 16룰 정적 스캔은 소스 파일이 있어야 돌립니다. 소스가 없으면 공개 URL 기준 화면 점검만 가능합니다.
+      options:
+        - 예 — 공개 GitHub 저장소가 있음
+        - 예 — 비공개 저장소 초대 또는 ZIP으로 전달 가능
+        - 아니요 — 공개 URL만 (화면 수동 점검 중심)
+        - 아직 모르겠음
+    validations:
+      required: true
+
+  - type: input
+    id: repo
+    attributes:
+      label: 저장소·소스 전달 방법 (선택)
+      description: 공개 저장소라면 URL을 적어 주세요. 비공개라면 이슈에 올리지 말고 "비공개로 전달하겠음"만 적어 주세요 — 회신으로 경로를 안내드립니다.
+      placeholder: https://github.com/owner/repo 또는 "비공개로 전달하겠음"
+
+  - type: dropdown
+    id: plan
+    attributes:
+      label: 원하는 것
+      options:
+        - 유료 점검 리포트 — ₩150,000 (서비스 1개 · 2주 1건 한도)
+        - 먼저 범위 상담 (무료 — 이 이슈 댓글로)
+        - 아직 모르겠음
+    validations:
+      required: true
+
+  - type: dropdown
+    id: screens
+    attributes:
+      label: 주로 보고 싶은 화면 (선택)
+      options:
+        - 주요 5개 화면을 맡기면 정해 주세요
+        - 랜딩·첫 화면 중심
+        - 가입·로그인·결제 같은 폼 중심
+        - 대시보드·목록·표 중심
+        - 모바일 화면 중심
+        - 기타 (아래에 적어 주세요)
+
+  - type: input
+    id: contact
+    attributes:
+      label: 연락받을 이메일 (선택)
+      description: 유료 리포트 진행 시에만 사용합니다. 비워 두면 이 이슈 댓글로 답합니다.
+      placeholder: name@example.com
+
+  - type: textarea
+    id: concern
+    attributes:
+      label: 걱정되는 부분 (선택)
+      description: 예) "모바일에서 버튼이 작다는 말을 들었다", "출시 전에 한국어 문구를 정리하고 싶다"
+      placeholder: 모바일에서 글자가 작고 줄바꿈이 이상합니다
+
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 확인
+      options:
+        - label: 정적 소스 분석기라 브라우저 렌더·computed style은 보지 않는다는 범위를 확인했습니다.
+          required: true
+        - label: 이 이슈는 공개 게시판입니다. 비공개 소스·계정 정보를 올리지 않겠습니다.
+          required: true
