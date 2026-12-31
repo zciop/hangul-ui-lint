@@ -19,6 +19,32 @@ Zero dependencies · pure Node.js ESM (Node ≥ 18) · CLI + GitHub Action + SAR
 
 > **Scope, honestly (정직한 범위):** v0.1.0 is a **static source analyzer**. It reads `.html .htm .jsx .tsx .vue .svelte .css .scss .md` files and parses CSS/SCSS blocks, inline `style`, markup text nodes and JSX expressions — there is no browser, no DOM, no computed style, no Tab traversal yet. `kwcag/contrast` computes the real WCAG contrast ratio from the `color` / `background` declarations it can see; `kwcag/focus-visible` and `kwcag/target-size` are static approximations of the KWCAG checks (see each rule's note and [Limitations](#limitations--roadmap)). Browser-based measurement (Playwright), an ESLint plugin, and a Figma plugin are roadmap items, not shipped features.
 
+**Paid Korean UI QA report (₩150,000 per service, one per 2 weeks)** — send one service (URL + CSS/HTML/TSX); I run `hangul-ui-lint` (16 rules) on the source, add a manual review of 5 key screens with before/after screenshots, and return a report with fix-ready CSS and copy. Open a [`qa-request` issue](https://github.com/zciop/hangul-ui-lint/issues/new?template=qa-request.yml) to apply. The tool itself stays free (MIT).
+
+## 유료 점검 — 한국어 UI 점검 리포트
+
+무료 CLI·GitHub Action(`hangul-ui-lint`)은 그대로 MIT로 공개되어 있습니다. 유료 상품은 **서비스 1개를 통째로 점검해 정리해 드리는 리포트**입니다 (₩150,000/서비스 1개 · 2주 1건 한도).
+
+**받는 것**
+
+- 16룰 자동 스캔 결과 (점수 · 위반 목록 · 고칠 위치)
+- 주요 5개 화면 수동 점검 (실제 화면 캡처 기준)
+- 전후 스크린샷 · 고칠 CSS·문구 예시 · 우선순위
+
+| | 무료 CLI | 유료 점검 리포트 — ₩150,000 |
+|---|---|---|
+| 16룰 자동 스캔 | ✓ (직접 실행) | ✓ (대신 돌려 정리) |
+| 주요 5개 화면 수동 점검 | — | ✓ |
+| 전후 스크린샷 | — | ✓ |
+| 고칠 CSS·문구 예시 · 우선순위 | — | ✓ |
+| 진행 한도 | — | 2주 1건 |
+
+**신청** — [이슈: 한국어 UI 점검 리포트 신청](https://github.com/zciop/hangul-ui-lint/issues/new?template=qa-request.yml)으로 서비스 이름·URL을 적어 주세요. 이 이슈는 공개 게시판이므로 비공개 저장소 코드·계정 정보는 올리지 마세요 — 신청을 확인한 뒤 비공개 전달 경로를 회신으로 안내드립니다.
+
+**정직한 범위** — v0.1.0은 정적 소스 분석기입니다. 브라우저·DOM·computed style을 보지 않습니다(`kwcag/focus-visible`·`kwcag/target-size`는 정적 근사). `kwcag/contrast`는 `color`와 `background`가 같은 규칙(또는 `html`/`body`/`:root` 배경)에 보일 때만 계산하고 그라디언트·`var()` 배경은 건너뜁니다. 조사 규칙은 2음절 이상 독립 단어 휴리스틱입니다.
+
+**무료로 직접 돌려 보기** — `node src/index.mjs ./src --fail-on error` (저장소 checkout 후 실행 · npm 미배포)
+
 ---
 
 ## Install & run
