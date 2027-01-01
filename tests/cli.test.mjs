@@ -6,6 +6,8 @@ import { spawnSync } from 'node:child_process';
 import { ROOT, makeProject } from './helpers.mjs';
 
 const CLI = path.join(ROOT, 'src', 'index.mjs');
+// 버전은 package.json 을 단일 출처로 본다(릴리스마다 테스트를 고치지 않도록).
+const VERSION = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
 
 function runCli(args, { cwd = ROOT } = {}) {
   const res = spawnSync(process.execPath, [CLI, ...args], { cwd, encoding: 'utf8' });
@@ -15,7 +17,7 @@ function runCli(args, { cwd = ROOT } = {}) {
 test('CLI: --version and --help', () => {
   const v = runCli(['--version']);
   assert.equal(v.code, 0);
-  assert.equal(v.stdout.trim(), '0.1.0');
+  assert.equal(v.stdout.trim(), VERSION);
   const h = runCli(['--help']);
   assert.equal(h.code, 0);
   assert.match(h.stdout, /사용법/);
@@ -36,7 +38,7 @@ test('CLI: bad-sample text → exit 1, all 16 rules violated', () => {
   const r = runCli(['examples/bad-sample', '--no-color']);
   assert.equal(r.code, 1);
   const json = JSON.parse(runCli(['examples/bad-sample', '--format', 'json']).stdout);
-  assert.match(r.stdout, /hangul-ui-lint v0\.1\.0/);
+  assert.match(r.stdout, new RegExp('hangul-ui-lint v' + VERSION.replace(/\./g, '\\.')));
   assert.match(r.stdout, /한글 UI 점수 0\/100/);
   assert.match(r.stdout, /16룰 중 16개 위반/);
   assert.match(r.stdout, new RegExp(`✖ ${json.summary.errors} errors`));
@@ -51,7 +53,7 @@ test('CLI: bad-sample json → valid schema, all rules present, counts consisten
   assert.equal(r.code, 1);
   const j = JSON.parse(r.stdout);
   assert.equal(j.tool, 'hangul-ui-lint');
-  assert.equal(j.version, '0.1.0');
+  assert.equal(j.version, VERSION);
   assert.equal(j.summary.total, j.issues.length);
   assert.equal(j.summary.errors + j.summary.warnings + j.summary.infos, j.issues.length);
   assert.equal(j.summary.rulesViolated, 16);
@@ -79,7 +81,7 @@ test('CLI: bad-sample sarif → SARIF 2.1.0 structure', () => {
   assert.equal(s.runs.length, 1);
   const run = s.runs[0];
   assert.equal(run.tool.driver.name, 'hangul-ui-lint');
-  assert.equal(run.tool.driver.version, '0.1.0');
+  assert.equal(run.tool.driver.version, VERSION);
   assert.equal(run.tool.driver.rules.length, 16);
   assert.equal(run.results.length, json.issues.length);
   const ruleIds = new Set(run.tool.driver.rules.map((x) => x.id));
