@@ -1,7 +1,7 @@
 {
   "name": "hangul-ui-lint",
-  "version": "0.1.0",
-  "description": "Korean UI lint: Hangul typography (keep-all, line-height, letter-spacing), KWCAG 2.2 contrast, josa (particle) grammar, and AI-ish Korean copy — a zero-dependency CLI and GitHub Action.",
+  "version": "0.2.0",
+  "description": "Korean UI lint: Hangul typography (keep-all, line-height, letter-spacing), KWCAG 2.2 contrast, josa (particle) grammar, AI-ish Korean copy — plus a Pro --render rule set (8 rules measured in a real Chromium) — a zero-dependency CLI and GitHub Action.",
   "type": "module",
   "license": "MIT",
   "author": "zciop",
@@ -33,7 +33,10 @@
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "lint:examples": "node src/index.mjs examples/bad-sample; node src/index.mjs examples/good-sample",
-    "selfcheck": "node src/index.mjs examples/good-sample --fail-on info"
+    "selfcheck": "node src/index.mjs examples/good-sample --fail-on info",
+    "test:render": "node --test tests/render-rules.test.mjs tests/render-e2e.test.mjs",
+    "render:examples": "node src/index.mjs examples/render-bad --render --no-color; node src/index.mjs examples/render-good --render --no-color",
+    "render:inspect": "node tools/render-inspect.mjs examples/render-bad"
   },
   "keywords": [
     "korean",
@@ -51,6 +54,12 @@
     "josa",
     "korean-copy",
     "sarif",
-    "github-action"
+    "github-action",
+    "render",
+    "playwright",
+    "orphan-line",
+    "word-break",
+    "computed-style",
+    "visual-regression"
   ]
 }

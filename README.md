@@ -3,7 +3,8 @@
 [![CI](https://github.com/zciop/hangul-ui-lint/actions/workflows/ci.yml/badge.svg)](https://github.com/zciop/hangul-ui-lint/actions/workflows/ci.yml)
 
 **Korean UI lint for Hangul typography, KWCAG 2.2 contrast, josa (particle) grammar, and AI-ish Korean copy.**
-Zero dependencies · pure Node.js ESM (Node ≥ 18) · CLI + GitHub Action + SARIF 2.1.0 · MIT
+Zero dependencies (정적 16룰) · pure Node.js ESM (Node ≥ 18) · CLI + GitHub Action + SARIF 2.1.0 · MIT  
+**v0.2.0 — `--render` Pro 렌더 룰셋 8룰 추가** (실제 Chromium 렌더 측정 · Playwright 선택 의존)
 
 한국어 UI 전용 정적 린터입니다. `word-break: keep-all` 빠짐, 영문 전용 자간, 12px 미만 한글, `word-break: break-all`, 조사(은/는·이/가·을/를…) 불일치, KWCAG 2.2 명도 대비(실제 WCAG 상대휘도 계산), `outline: none` 단독 사용, 44px 미만 터치 타깃, AI 번역투 카피를 **16개 룰**로 잡아냅니다. 의존성 0개, Node 18+ 에서 바로 실행됩니다.
 
@@ -17,9 +18,9 @@ Zero dependencies · pure Node.js ESM (Node ≥ 18) · CLI + GitHub Action + SAR
 ▲ hangul/josa-mismatch       44:37    조사 불일치: '학교으로' → '학교로' ('학교' 끝소리: 받침 없음)
 ```
 
-> **Scope, honestly (정직한 범위):** v0.1.0 is a **static source analyzer**. It reads `.html .htm .jsx .tsx .vue .svelte .css .scss .md` files and parses CSS/SCSS blocks, inline `style`, markup text nodes and JSX expressions — there is no browser, no DOM, no computed style, no Tab traversal yet. `kwcag/contrast` computes the real WCAG contrast ratio from the `color` / `background` declarations it can see; `kwcag/focus-visible` and `kwcag/target-size` are static approximations of the KWCAG checks (see each rule's note and [Limitations](#limitations--roadmap)). Browser-based measurement (Playwright), an ESLint plugin, and a Figma plugin are roadmap items, not shipped features.
+> **Scope, honestly (정직한 범위):** the default scan is a **static source analyzer** (16 rules). It reads `.html .htm .jsx .tsx .vue .svelte .css .scss .md` files and parses CSS/SCSS blocks, inline `style`, markup text nodes and JSX expressions. `kwcag/contrast` computes the real WCAG contrast ratio from the `color` / `background` declarations it can see; `kwcag/focus-visible` and `kwcag/target-size` are static approximations of the KWCAG checks (see each rule's note and [Limitations](#limitations--roadmap)). **v0.2.0 adds `--render`** — a Pro rule set of 8 rules measured in a real Chromium through Playwright (optional dependency): rendered line breaks, composited contrast, 390px overflow, real hit areas, clipped text. Tab traversal, screen-reader names and an ESLint/Figma plugin are still roadmap items, not shipped features.
 
-**Paid Korean UI QA report (₩150,000 per service, one per 2 weeks)** — send one service (URL + CSS/HTML/TSX); I run `hangul-ui-lint` (16 rules) on the source, add a manual review of 5 key screens with before/after screenshots, and return a report with fix-ready CSS and copy. Open a [`qa-request` issue](https://github.com/zciop/hangul-ui-lint/issues/new?template=qa-request.yml) to apply. The tool itself stays free (MIT).
+**Paid Korean UI QA report (₩150,000 per service, one per 2 weeks)** — send one service (URL + CSS/HTML/TSX); I run `hangul-ui-lint` (16 static rules, plus the 8 `--render` rules when a browser measurement is possible) on the source, add a manual review of 5 key screens with before/after screenshots, and return a report with fix-ready CSS and copy. Open a [`qa-request` issue](https://github.com/zciop/hangul-ui-lint/issues/new?template=qa-request.yml) to apply. The tool itself stays free (MIT).
 
 ## 유료 점검 — 한국어 UI 점검 리포트
 
@@ -27,13 +28,15 @@ Zero dependencies · pure Node.js ESM (Node ≥ 18) · CLI + GitHub Action + SAR
 
 **받는 것**
 
-- 16룰 자동 스캔 결과 (점수 · 위반 목록 · 고칠 위치)
+- 16룰 정적 자동 스캔 결과 (점수 · 위반 목록 · 고칠 위치)
+- `--render` 렌더 룰 8룰 측정 결과 (실제 Chromium 기준 · 브라우저로 측정 가능한 경우)
 - 주요 5개 화면 수동 점검 (실제 화면 캡처 기준)
 - 전후 스크린샷 · 고칠 CSS·문구 예시 · 우선순위
 
 | | 무료 CLI | 유료 점검 리포트 — ₩150,000 |
 |---|---|---|
-| 16룰 자동 스캔 | ✓ (직접 실행) | ✓ (대신 돌려 정리) |
+| 16룰 정적 자동 스캔 | ✓ (직접 실행) | ✓ (대신 돌려 정리) |
+| `--render` 렌더 룰 8룰 | ✓ (직접 실행 · Playwright 선택) | ✓ (측정해 정리) |
 | 주요 5개 화면 수동 점검 | — | ✓ |
 | 전후 스크린샷 | — | ✓ |
 | 고칠 CSS·문구 예시 · 우선순위 | — | ✓ |
@@ -41,9 +44,9 @@ Zero dependencies · pure Node.js ESM (Node ≥ 18) · CLI + GitHub Action + SAR
 
 **신청** — [이슈: 한국어 UI 점검 리포트 신청](https://github.com/zciop/hangul-ui-lint/issues/new?template=qa-request.yml)으로 서비스 이름·URL을 적어 주세요. 이 이슈는 공개 게시판이므로 비공개 저장소 코드·계정 정보는 올리지 마세요 — 신청을 확인한 뒤 비공개 전달 경로를 회신으로 안내드립니다.
 
-**정직한 범위** — v0.1.0은 정적 소스 분석기입니다. 브라우저·DOM·computed style을 보지 않습니다(`kwcag/focus-visible`·`kwcag/target-size`는 정적 근사). `kwcag/contrast`는 `color`와 `background`가 같은 규칙(또는 `html`/`body`/`:root` 배경)에 보일 때만 계산하고 그라디언트·`var()` 배경은 건너뜁니다. 조사 규칙은 2음절 이상 독립 단어 휴리스틱입니다.
+**정직한 범위** — 기본 스캔(v0.1.0~)은 정적 소스 분석기입니다. `--render`(v0.2.0)는 실제 Chromium으로 렌더된 결과를 재지만 Playwright 설치가 필요하고, 블록 400개·블록당 1,500자 상한이 있습니다. Tab 이동·스크린리더 이름·동영상 배경 대비는 다루지 않습니다. `kwcag/focus-visible`·`kwcag/target-size`(정적 룰)는 정적 근사입니다. `kwcag/contrast`(정적 룰)는 `color`와 `background`가 같은 규칙(또는 `html`/`body`/`:root` 배경)에 보일 때만 계산하고 그라디언트·`var()` 배경은 건너뜁니다. 조사 규칙은 2음절 이상 독립 단어 휴리스틱입니다.
 
-**무료로 직접 돌려 보기** — `node src/index.mjs ./src --fail-on error` (저장소 checkout 후 실행 · npm 미배포)
+**무료로 직접 돌려 보기** — `node src/index.mjs ./src --fail-on error` (저장소 checkout 후 실행 · npm 미배포). 렌더 룰은 `node src/index.mjs . --render` (Playwright 필요).
 
 ---
 
@@ -81,7 +84,12 @@ npx hangul-ui-lint . --fail-on none    # report only
 | `--write-baseline` | Record current findings into the baseline file and exit 0 |
 | `--init` | Create `.hangul-lintrc.json` + `.github/workflows/hangul-ui-lint.yml` |
 | `--force` | With `--init`, overwrite existing files |
-| `--rules` | List the 16 rules |
+| `--rules` | List the 16 static rules |
+| `--render` | **Pro (v0.2.0):** run the 8 rendered rules in a real Chromium (needs Playwright) |
+| `--render-url <file\|url>` | `--render` target (default: first `.html` found under the target path) |
+| `--render-viewports <list>` | Render viewports (default `1280x900,390x844`) |
+| `--render-screenshot <dir>` | Save a PNG per viewport |
+| `--render-rules` | List the 8 render rules |
 | `--no-color` | Disable ANSI colors (also honours `NO_COLOR`) |
 | `-v, --version` / `-h, --help` | Version / help |
 
@@ -115,6 +123,8 @@ jobs:
         if: always()
         with: { sarif_file: hangul-ui.sarif }
 ```
+
+> **`--render` 를 GitHub Actions 에서 쓰려면** 워크플로에 `npx playwright install --with-deps chromium` 단계를 먼저 넣고, 이 액션에 `args: --render` 처럼 인자를 넘기세요. 정적 16룰만 쓸 때는 이 단계가 필요 없습니다.
 
 `action.yml` in this repository is a composite action: it runs `node src/index.mjs` from the action's own checkout (or `npx hangul-ui-lint@<version>` when `version` is set), writes the SARIF file, and exposes `score`, `errors`, `warnings` outputs. `npx hangul-ui-lint --init` writes this same workflow into your repo.
 *The `v1` tag points at the v0.1.0 release; pinned version tags are `v0.1.0` and `v1` — see [Release status](#release-status).*
@@ -181,6 +191,54 @@ Each finding gets a fingerprint `sha1(ruleId | file | normalized source line)[:1
 
 ---
 
+## `--render` — Pro 렌더 룰셋 (8룰, v0.2.0)
+
+정적 16룰은 **소스**를 읽습니다. `--render` 는 실제 Chromium으로 페이지를 열어 **렌더된 결과**를 잽니다 —
+브라우저가 계산한 색·줄바꿈·히트 영역을 보기 때문에 정적 분석이 못 보는 결함을 잡습니다.
+
+```bash
+npm i -D playwright            # 한 번만 (브라우저 자동 설치)
+# 이미 Chromium이 있으면: HANGUL_RENDER_CHROMIUM=/path/to/chrome
+npx hangul-ui-lint . --render
+npx hangul-ui-lint ./dist --render --render-url ./dist/index.html --render-viewports 1280x900,390x844
+npx hangul-ui-lint . --render --render-screenshot ./render-shots --format json --output report.json
+npx hangul-ui-lint --render-rules        # 렌더 룰 8개 보기
+```
+
+| # | 룰 ID | 기본 | 무엇을 재나 | 판정 |
+|---|---|---|---|---|
+| R1 | `render/word-break-mid` | error | `Range` 로 단어마다 줄이 나뉜 횟수를 잽니다 | `word-break: break-all` 이면 error, 그 외는 한 블록에서 2곳 이상 끊길 때만 warn |
+| R2 | `render/overflow` | error | `documentElement.scrollWidth` vs `clientWidth`, 넘친 요소 목록 | 측정 뷰포트(기본 390px)에서 가로 스크롤이 생기면 error |
+| R3 | `render/orphan-line` | warn | 문자 단위 y좌표로 줄을 묶어 마지막 줄 글자 수·폭을 잽니다 | 마지막 줄 2자 이하 또는 폭 14% 미만 → warn (제목 h1~h6 제외) |
+| R4 | `render/contrast` | error | 조상으로 올라가며 투명 아닌 배경을 **합성**한 실제 색 + WCAG 상대휘도 | 4.5:1(큰 글자 3:1) 미달 → error, 명도만 조정한 색 제안 포함 |
+| R5 | `render/font-size` | warn | `getComputedStyle().fontSize` (상속·rem·clamp 해석 후) | 12px 미만 error, 14px 미만 warn (캡션류 선택자 제외) |
+| R6 | `render/line-length` | warn | 줄별 글자 수의 평균 | 평균 40자 초과 warn (정적 `hangul/line-length` 기본과 동일) |
+| R7 | `render/target-size` | warn | `a[href]`·`button`·`input`·`[role=…]` 의 실제 `getBoundingClientRect` | 44×44px 미만 warn, 24×24px 미만 error |
+| R8 | `render/text-clipped` | warn | `scrollWidth > clientWidth` + `overflow: hidden/clip` + 말줄임·line-clamp 없음 | 글이 잘리면 warn (잘린 px 수 표시) |
+
+**설정** — 정적 룰과 같은 `.hangul-lintrc.json` `rules` 에 렌더 룰 ID를 씁니다. 설정에서 심각도를 명시하면 그 규칙의 모든 finding 에 적용됩니다.
+
+```json
+{
+  "rules": {
+    "render/font-size": "off",
+    "render/line-length": ["warn", { "max": 36 }],
+    "render/target-size": ["error", { "size": 48 }],
+    "render/orphan-line": { "severity": "info", "orphanChars": 3 }
+  }
+}
+```
+
+**출력** — `--format json` 은 `render` 키(뷰포트별 점수·블록/타깃 수·콘솔 에러), `--format sarif` 는 렌더 finding 을 같은 결과에 합칩니다(`--render` 를 켤 때만 24룰로 확장). 텍스트 출력에는 `렌더 룰 (--render · 2뷰포트: …)` 섹션이 붙고, 각 finding 은 `@ html > body > p.low` 형태의 DOM 경로로 위치를 알려 줍니다.
+
+**주의(정직한 범위)**
+- 블록은 요소당 최대 400개, 블록당 최대 1,500자까지만 잽니다(아주 긴 문서는 앞부분 기준).
+- `data-rule-ignore="render/contrast"` 처럼 렌더 룰도 요소 단위로 끌 수 있습니다.
+- 폰트가 늦게 로드되는 페이지는 `--render` 대기 시간이 짧으면 측정이 흔들릴 수 있습니다(기본 load+350ms).
+- Tab 이동 순서, 스크린리더 이름, 애니메이션·동영상 배경 대비는 다루지 않습니다.
+
+**검증** — `tests/render-rules.test.mjs` 25개(합성 measurement 로 판정·설정·무시·점수), `tests/render-e2e.test.mjs` 10개(실제 Chromium으로 bad 픽스처 8룰 전부 검출 / good 픽스처 0건·100점 / ignore·off 실제 동작 / CLI 통합 5종).
+
 ## Rules (16)
 
 Static = parsed from source (CSS/SCSS blocks, inline `style`, JSX `style={{…}}`, markup text, markdown prose). "Heuristic" notes call out where a static analyzer cannot equal a browser.
@@ -206,7 +264,7 @@ Static = parsed from source (CSS/SCSS blocks, inline `style`, JSX `style={{…}}
 
 ### What changed from the 15-rule design sketch
 
-The design table in `flagship-pipelines-deep-develop-2026-12-29.md` (§3.1) lists 15 browser-oriented rules. This static MVP ships 16: it drops two rules that need a rendered DOM — `hangul/orphan-line` (line boxes via `Range.getClientRects()`) and the computed-style version of `hangul/keep-all`/`kwcag/target-size` — and keeps their static forms, and adds `hangul/josa-mismatch` and `hangul/tabular-nums` (both named in the build brief). Every rule above is implemented and covered by tests; nothing is listed as a rule if it is not executed.
+The design table in `flagship-pipelines-deep-develop-2026-12-29.md` (§3.1) lists 15 browser-oriented rules. This static MVP ships 16: it drops two rules that need a rendered DOM — `hangul/orphan-line` (line boxes via `Range.getClientRects()`) and the computed-style version of `hangul/keep-all`/`kwcag/target-size` — and keeps their static forms, and adds `hangul/josa-mismatch` and `hangul/tabular-nums` (both named in the build brief). Every rule above is implemented and covered by tests; nothing is listed as a rule if it is not executed. v0.2.0의 `--render` 8룰은 이 정적 16룰을 대체하지 않고, 렌더된 DOM에서만 잴 수 있는 값(줄바꿈·합성 대비·넘침·히트 영역·잘림)을 추가로 잽니다.
 
 ---
 
@@ -228,14 +286,17 @@ The design table in `flagship-pipelines-deep-develop-2026-12-29.md` (§3.1) list
 - `hangul/josa-mismatch` is a heuristic for standalone 2+ syllable words; idiomatic exceptions can use the `allow` option or inline ignores.
 - Markup parsing is a forgiving tokenizer, not a full HTML/JSX AST. JSX elements are only parsed inside an open element; `<script>` bodies are skipped.
 
-**Not in this MVP (roadmap):** browser/DOM mode (Playwright) for computed contrast, focus Tab traversal and orphan lines · ESLint plugin (`eslint-plugin-hangul-ui`) · Figma plugin · hosted dashboard/Pro tier · npm publish, GitHub Marketplace listing.
+**Browser mode (v0.2.0):** 브라우저로 직접 재는 모드는 `--render` 로 출시했습니다 — 실제 계산된 색(상속·알파 합성) 대비, 실제 줄바꿈(단어 중간 끊김·외톨이 줄), 390px 가로 넘침, 실제 히트 영역, 잘린 글자를 측정합니다. 단, **Playwright 가 필요**하고, Tab 이동 순서·스크린리더 이름 계산은 여전히 다루지 않습니다.
+
+**Not in this MVP (roadmap):** focus Tab traversal · 스크린리더 접근성 이름 · ESLint plugin (`eslint-plugin-hangul-ui`) · Figma plugin · hosted dashboard · npm publish, GitHub Marketplace listing.
 
 ---
 
 ## Development
 
 ```bash
-node --test tests/*.test.mjs     # 55 tests (node:test), 0 failures
+node --test tests/*.test.mjs     # 90 tests with Playwright (10 render E2E skipped without it)
+node --test tests/render-rules.test.mjs   # 렌더 룰 판정만 (브라우저 불필요, 25 tests)
 node src/index.mjs examples/bad-sample    # exit 1, 16/16 rules violated, score 0
 node src/index.mjs examples/good-sample   # exit 0, 0 issues, score 100
 node src/index.mjs --rules
@@ -258,9 +319,13 @@ src/
   sarif.mjs        SARIF 2.1.0
   init.mjs         --init scaffold
   config.mjs       .hangul-lintrc.json resolution + defaults
-  rules/           16 rule modules + registry
+  rules/           16 static rule modules + registry
+  render/          --render Pro: index.mjs (Playwright runner) · probe.browser.js (in-page measurement) · render-rules.mjs (8 judges)
 examples/bad-sample/   intentionally broken Korean UI (index.html, SignupForm.tsx)
 examples/good-sample/  clean Korean UI (index.html, OrderCard.tsx) → 0 issues
+examples/render-bad/   --render 픽스처: 8룰을 모두 위반
+examples/render-good/  --render 픽스처: 8룰 전부 통과 (100점)
+tools/render-inspect.mjs   픽스처를 재서 측정·위반을 덤프하는 개발 도구
 tests/             node:test unit + integration + CLI tests
 action.yml         composite GitHub Action
 schema/            JSON Schema for .hangul-lintrc.json
@@ -272,11 +337,11 @@ Test coverage: color math (hex/rgb/hsl/alpha, luminance, contrast 21:1, 3.45:1, 
 
 ## Release status
 
-- **GitHub:** public repo [`zciop/hangul-ui-lint`](https://github.com/zciop/hangul-ui-lint), MIT. `main` is released as **`v0.1.0`** ([release](https://github.com/zciop/hangul-ui-lint/releases/tag/v0.1.0)); the moving **`v1`** tag points at the same commit, so `uses: zciop/hangul-ui-lint@v1` resolves to the root `action.yml`.
-- **CI:** `.github/workflows/ci.yml` runs `npm test`, checks `examples/bad-sample` exits 1 and `examples/good-sample` exits 0, and validates the SARIF report on Node 18 / 20 / 22.
-- **npm:** the package is prepared (`npm pack --dry-run` clean, `hangul-ui-lint@0.1.0` tarball), not yet published. To publish from a machine logged in to npm: `npm login && npm publish --access public`.
-- **Still open (not in v0.1.0):** GitHub Marketplace listing, a demo repo running the Action, `good first issue` labels, before/after screenshots.
-- No user data, no network calls, no telemetry are present in this code.
+- **GitHub:** public repo [`zciop/hangul-ui-lint`](https://github.com/zciop/hangul-ui-lint), MIT. **`main` is v0.2.0** (`--render` Pro 렌더 룰셋 8룰). 마지막 릴리스 태그는 **`v0.1.0`** ([release](https://github.com/zciop/hangul-ui-lint/releases/tag/v0.1.0))이고, 움직이는 **`v1`** 태그도 같은 커밋을 가리키므로 `uses: zciop/hangul-ui-lint@v1`은 아직 v0.1.0의 `action.yml`을 받습니다.
+- **CI:** `.github/workflows/ci.yml` runs `npm test`, checks `examples/bad-sample` exits 1 and `examples/good-sample` exits 0, and validates the SARIF report on Node 18 / 20 / 22. Playwright가 없는 CI에서는 렌더 E2E 10개가 자동 skip 됩니다(정적 경로 의존성 0 유지).
+- **npm:** the package is prepared (`npm pack --dry-run` clean), not yet published. To publish from a machine logged in to npm: `npm login && npm publish --access public`.
+- **Still open (not in v0.2.0):** npm 배포, `v0.2.0` 태그·릴리스, `--render` 라이선스 게이트(Pro 판매 연결), GitHub Marketplace listing, a demo repo running the Action, `good first issue` labels, before/after screenshots.
+- No user data, no network calls, no telemetry are present in this code. (정적 스캔은 네트워크를 쓰지 않으며, `--render`는 로컬 Chromium으로 측정만 합니다.)
 
 ## License
 
