@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>렌더 룰 나쁜 예 — hangul-ui-lint --render</title>
+  <style>
+    body {
+      margin: 0; padding: 16px; background: #fff; color: #222;
+      font-family: "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 16px;
+    }
+    /* 1. 단어 중간 줄바꿈 */
+    .breakall { word-break: break-all; width: 120px; }
+    /* 2. 390px 넘침 (고정 폭) */
+    .wrap { width: 480px; }
+    /* 3. 외톨이 줄 (한 줄 6자 × 3줄 → 마지막 2자) */
+    .orphan { width: 6em; }
+    /* 4. 실제 렌더 명도 대비 (3.45:1) */
+    .low { color: #8A8A8A; background: #FFFFFF; }
+    /* 5. 너무 작은 글자 */
+    .tiny { font-size: 10px; }
+    /* 6. 한 줄 글자 수 (900px 폭) */
+    .long { width: 900px; }
+    /* 7. 글자 잘림 (말줄임 없음) */
+    .clip { width: 120px; white-space: nowrap; overflow: hidden; }
+    /* 8. 작은 터치 타깃 */
+    .tap { width: 24px; height: 24px; padding: 0; font-size: 10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <p class="breakall">조판간격을맞추기위해단어를강제로끊는문단입니다</p>
+    <p class="orphan">가나다라마바사아자차카타파하</p>
+    <p class="low">연한 회색 글자는 흰 배경에서 읽기 어렵습니다.</p>
+    <p class="tiny">아주 작은 글씨는 획이 뭉개집니다.</p>
+    <p class="long">긴 줄은 눈이 다음 줄을 놓치기 때문에 한 줄에 너무 많은 글자를 담으면 읽기 어려워집니다. 그래서 한국어 웹 문서는 한 줄에 마흔 자 안쪽으로 두는 편이 좋습니다. 이 문단은 일부러 아주 넓게 두었습니다.</p>
+    <p class="clip">이 문장은 끝이 잘려서 보이지 않는 문장입니다</p>
+    <button class="tap" type="button">작은 버튼</button>
+  </div>
+</body>
+</html>
