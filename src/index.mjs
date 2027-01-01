@@ -12,6 +12,7 @@ import { toSarif } from './sarif.mjs';
 import { attachFingerprints, buildBaselineObject, applyBaseline } from './baseline.mjs';
 import { runInit } from './init.mjs';
 import { RULES } from './rules/index.mjs';
+import { runRenderLint, parseViewports, RENDER_RULES } from './render/index.mjs';
 
 const HELP = `hangul-ui-lint v${VERSION} — 한국어 UI 조판 · KWCAG 2.2 대비 · AI 번역투 카피 린터
 
@@ -27,6 +28,11 @@ const HELP = `hangul-ui-lint v${VERSION} — 한국어 UI 조판 · KWCAG 2.2 �
   --write-baseline             현재 위반을 baseline 파일에 기록하고 exit 0
   --init                       .hangul-lintrc.json + GitHub Actions 워크플로 생성
   --force                      --init 시 기존 파일 덮어쓰기
+  --render                     Pro 렌더 룰셋(8룰) — 실제 Chromium으로 렌더해 단어 중간 줄바꿈·390px 넘침·외톨이 줄·실렌더 대비를 검사 (Playwright 필요)
+  --render-url <file|url>      --render 대상 (기본: 대상 폴더에서 첫 .html)
+  --render-viewports <list>    렌더 뷰포트 (기본: 1280x900,390x844)
+  --render-screenshot <dir>    뷰포트별 PNG 저장
+  --render-rules               렌더 룰 8개 목록 출력
   --rules                      룰 목록 출력
   --no-color                   색상 비활성화 (NO_COLOR 환경변수도 지원)
   -v, --version                버전 출력
@@ -44,6 +50,7 @@ function parseArgs(argv) {
     targets: [], format: 'text', output: null, failOn: 'error', config: null, baseline: null,
     writeBaseline: false, init: false, force: false, rules: false, color: null,
     version: false, help: false,
+    render: false, renderUrl: null, renderViewports: null, renderScreenshot: null, renderRules: false,
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -63,6 +70,11 @@ function parseArgs(argv) {
       case '--config': args.config = takeValue(); break;
       case '--baseline': args.baseline = takeValue(); break;
       case '--write-baseline': args.writeBaseline = true; break;
+      case '--render': args.render = true; break;
+      case '--render-url': args.renderUrl = takeValue(); break;
+      case '--render-viewports': args.renderViewports = takeValue(); break;
+      case '--render-screenshot': args.renderScreenshot = takeValue(); break;
+      case '--render-rules': args.renderRules = true; break;
       case '--init': args.init = true; break;
       case '--force': args.force = true; break;
       case '--rules': args.rules = true; break;
@@ -92,7 +104,13 @@ function printRules() {
 }
 
 function main() {
-  let args;
+  return mainAsync().catch((e) => {
+    process.stderr.write(`hangul-ui-lint: ${e && e.message ? e.message : e}\n`);
+    process.exitCode = 2;
+  });
+}
+
+async function mainAsync() {  let args;
   try {
     args = parseArgs(process.argv.slice(2));
   } catch (e) {
@@ -103,6 +121,7 @@ function main() {
   if (args.help) { process.stdout.write(HELP); return; }
   if (args.version) { process.stdout.write(`${VERSION}\n`); return; }
   if (args.rules) { printRules(); return; }
+  if (args.renderRules) { printRenderRules(); return; }
 
   const cwd = process.cwd();
 
@@ -180,13 +199,51 @@ function main() {
     color = Boolean(process.stdout.isTTY) && !('NO_COLOR' in process.env);
   }
 
+  // ---------------------------------------------------------------- --render (Pro 렌더 룰셋)
+  let renderRes = null;
+  if (args.render) {
+    const renderTarget = args.renderUrl || findFirstHtml(targets, cwd);
+    if (!renderTarget) {
+      process.stderr.write('hangul-ui-lint: --render 대상 HTML을 찾지 못했습니다. --render-url <file|url> 로 지정해 주세요.\n');
+      process.exitCode = 2;
+      return;
+    }
+    let viewports;
+    try { viewports = parseViewports(args.renderViewports); } catch (e) { failUsage(e.message); return; }
+    try {
+      renderRes = await runRenderLint({
+        target: renderTarget,
+        viewports,
+        rules: renderRuleSettings(cfg),
+        screenshotDir: args.renderScreenshot ? path.resolve(cwd, args.renderScreenshot) : null,
+      });
+    } catch (e) {
+      process.stderr.write(`hangul-ui-lint: --render 실패 — ${e.message}\n`);
+      process.exitCode = 2;
+      return;
+    }
+    // 렌더 finding 을 공통 결과에 합친다(SARIF·JSON·exit code 에 반영)
+    for (const f of renderRes.findings) merged.issues.push(f);
+    merged.summary.errors += renderRes.counts.errors;
+    merged.summary.warnings += renderRes.counts.warnings;
+    merged.summary.infos += renderRes.counts.infos;
+    merged.summary.total += renderRes.findings.length;
+    merged.score = computeScore({ errors: merged.summary.errors, warnings: merged.summary.warnings, infos: merged.summary.infos });
+    merged.rulesEnabled += renderRes.summary.rulesEnabled;
+    merged.render = renderRes;
+  }
+
   let output;
   if (args.format === 'text') {
     output = formatText(merged, { color, version: VERSION });
+    if (renderRes) output += formatRenderText(renderRes, { color });
   } else if (args.format === 'json') {
-    output = formatJson(merged, { version: VERSION });
+    const obj = JSON.parse(formatJson(merged, { version: VERSION }));
+    if (renderRes) obj.render = renderRes;
+    output = JSON.stringify(obj, null, 2) + '\n';
   } else {
-    const sarif = toSarif(merged, { rules: RULES, version: VERSION });
+    const sarifRules = renderRes ? [...RULES, ...RENDER_RULES] : RULES;
+    const sarif = toSarif(merged, { rules: sarifRules, version: VERSION });
     output = JSON.stringify(sarif, null, 2) + '\n';
   }
 
@@ -209,6 +266,71 @@ function main() {
     default: failed = false;
   }
   process.exitCode = failed ? 1 : 0;
+}
+
+/** 대상에서 첫 HTML 파일 찾기: 파일이면 그대로, 폴더면 index.html → 하위 첫 *.html */
+function findFirstHtml(targets, cwd) {
+  const walk = (dir, depth) => {
+    let entries = [];
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return null; }
+    const index = entries.find((e) => e.isFile() && /^index\.html?$/i.test(e.name));
+    if (index) return path.join(dir, index.name);
+    const any = entries.find((e) => e.isFile() && /\.html?$/i.test(e.name));
+    if (any) return path.join(dir, any.name);
+    if (depth <= 0) return null;
+    for (const e of entries) {
+      if (!e.isDirectory() || e.name === 'node_modules' || e.name.startsWith('.')) continue;
+      const hit = walk(path.join(dir, e.name), depth - 1);
+      if (hit) return hit;
+    }
+    return null;
+  };
+  for (const t of targets || []) {
+    const abs = path.resolve(cwd, t);
+    if (fs.existsSync(abs)) {
+      const st = fs.statSync(abs);
+      if (st.isFile() && /\.html?$/i.test(abs)) return abs;
+      if (st.isDirectory()) {
+        const hit = walk(abs, 1);
+        if (hit) return hit;
+      }
+    }
+  }
+  return null;
+}
+
+/** .hangul-lintrc.json 의 render/* 설정만 뽑아 runRenderRules 에 넘긴다. */
+function renderRuleSettings(cfg) {
+  const out = {};
+  for (const [id, setting] of Object.entries((cfg && cfg.rules) || {})) {
+    if (!id.startsWith('render/')) continue;
+    out[id] = setting && setting.severity
+      ? Object.assign({ severity: setting.severity }, setting.options || {})
+      : setting;
+  }
+  return out;
+}
+
+function printRenderRules() {
+  process.stdout.write(`hangul-ui-lint v${VERSION} — render rules (Pro, --render)\n\n`);
+  for (const r of RENDER_RULES) {
+    process.stdout.write(`${r.id.padEnd(26)} ${r.defaultSeverity.padEnd(6)} ${r.description}\n`);
+  }
+}
+
+function formatRenderText(renderRes, { color = false } = {}) {
+  const G = { error: '✖', warn: '▲', info: 'ℹ' };
+  const lines = [''];
+  lines.push(`렌더 룰 (--render · ${renderRes.viewports.length}뷰포트: ${renderRes.viewports.map((v) => `${v.label} ${v.score}점`).join(' · ')})`);
+  if (!renderRes.findings.length) {
+    lines.push('  ✔ 렌더 위반 없음');
+  }
+  for (const f of renderRes.findings) {
+    lines.push(`  ${G[f.severity]} ${f.ruleId.padEnd(24)} ${f.message}`);
+    if (f.selector) lines.push(`      @ ${f.selector}`);
+    if (f.suggestion) lines.push(`      → ${f.suggestion}`);
+  }
+  return lines.join('\n') + '\n';
 }
 
 function mergeResults(results) {

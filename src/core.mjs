@@ -4,12 +4,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { collectFiles, buildProject } from './scanner.mjs';
 import { RULES, RULE_MAP } from './rules/index.mjs';
+import { RENDER_RULE_MAP } from './render/render-rules.mjs';
 import {
   resolveConfig, normalizeSeverity, loadConfigFile, findConfigFile, BASELINE_FILENAME,
 } from './config.mjs';
 import { attachFingerprints, applyBaseline } from './baseline.mjs';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 
 export function computeScore(counts) {
   const raw = 100 - (counts.errors * 8 + counts.warnings * 3 + counts.infos * 1);
@@ -120,7 +121,7 @@ export function lintTarget(target, opts = {}) {
     const severity = normalizeSeverity(override ? override.severity : rule.defaultSeverity, rule.defaultSeverity);
     settings.set(rule.id, { severity, options: override?.options || {} });
   }
-  const unknownRules = Object.keys(cfg.rules).filter((id) => !RULE_MAP.has(id));
+  const unknownRules = Object.keys(cfg.rules).filter((id) => !RULE_MAP.has(id) && !RENDER_RULE_MAP.has(id));
 
   const rawFindings = [];
   let rulesEnabled = 0;
