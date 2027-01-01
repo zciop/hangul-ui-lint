@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>렌더 룰 좋은 예 — hangul-ui-lint --render</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 16px; background: #FFFFFF; color: #222222;
+      font-family: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+      font-size: 16px; line-height: 1.7; letter-spacing: -0.01em;
+      word-break: keep-all; overflow-wrap: break-word;
+    }
+    .page { max-width: 100%; }
+    p { margin: 0 0 16px; }
+    .muted { color: #5C5650; }             /* 6.6:1 — 충분한 대비 */
+    .panel { background: #F5F3EF; padding: 12px; border-radius: 12px; }
+    .btn {
+      min-width: 48px; min-height: 48px; padding: 12px 18px;
+      font-family: inherit; font-size: 16px; color: #FFFFFF; background: #1F4E3D;
+      border: 0; border-radius: 12px;
+    }
+    .box { max-width: 340px; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <h1>한글 UI 렌더 검사 — 좋은 예</h1>
+    <div class="box">
+      <p>단어는 음절 중간에서 끊기지 않고, 줄 길이도 한글 45자 안쪽으로 유지됩니다.</p>
+      <p class="muted">보조 문장은 본문보다 조금 흐리지만 명도 대비 4.5:1을 넘습니다.</p>
+      <div class="panel">
+        <p>패널 안 문장도 같은 규칙을 지킵니다. 마지막 줄에 한두 글자만 남지 않도록 문장 길이를 맞췄습니다.</p>
+      </div>
+    </div>
+    <p><button class="btn" type="button">시작하기</button></p>
+  </main>
+</body>
+</html>
